@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Budget Calculation</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: whitesmoke;
+            margin: 0;
+            text-align: center;
+        }
+
+        nav {
+            background-color: steelblue;
+            padding: 12px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            background-color: white;
+            width: 80%;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        h2 {
+            color: #000080;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h4 {
+            color: black;
+            margin: 5px 0 15px 0;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .total {
+            font-weight: bold;
+            border-top: 2px solid #ccc;
+            padding-top: 10px;
+            margin-top: 15px;
+        }
+
+        .highlight {
+            color: #000080;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 12px 25px;
+            background-color: steelblue;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background-color: #3333aa;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="preference.html">Preference</a>
+    <a href="recommendation.html">Recommendation</a>
+    <a href="budget.html">Budget</a>
+    <a href="summary.html">Summary</a>
+</nav>
+
+<div class="container">
+    <h2>Budget Breakdown</h2>
+    <h4 id="targetDestination">Target Spot: Loading...</h4>
+
+    <div class="row">
+        <span>Unit Base Price (per head)</span>
+        <span>RM <span id="baseCostDisplay">0.00</span></span>
+    </div>
+
+    <div class="row">
+        <span>Number of Travelers</span>
+        <span><span id="paxDisplay">0</span> Pax</span>
+    </div>
+
+    <div class="row">
+        <span>Subtotal Cost (Base × Travelers)</span>
+        <span>RM <span id="subtotal">0.00</span></span>
+    </div>
+
+    <div class="row">
+        <span>Tourism Service Tax (6%)</span>
+        <span>+ RM <span id="tax">0.00</span></span>
+    </div>
+
+    <div class="row total">
+        <span>Grand Bill Total</span>
+        <span class="highlight">RM <span id="grandTotal">0.00</span></span>
+    </div>
+
+    <div class="row">
+        <span>Average Cost Share (per head)</span>
+        <span>RM <span id="average">0.00</span></span>
+    </div>
+
+    <a href="summary.html" class="btn">View Final Summary</a>
+</div>
+
+<script>
+    // 100% C++ Modular Functions replicated in JavaScript
+    function calculateTotal(cost, travellers) {
+        return cost * travellers;
+    }
+
+    function calculateAverage(total, travellers) {
+        return total / travellers;
+    }
+
+    function calculateTax(total) {
+        return total * 0.06;
+    }
+
+    function calculateGrandTotal(total, tax) {
+        return total + tax;
+    }
+
+    window.onload = function() {
+        // Fetch values directly from storage memory
+        var place = localStorage.getItem("chosen_place");
+        var state = localStorage.getItem("chosen_state");
+        var cost = parseFloat(localStorage.getItem("chosen_cost"));
+        var travellers = parseInt(localStorage.getItem("travel_travellers"));
+
+        // Redirect guard safety fallback
+        if (!place || isNaN(cost) || isNaN(travellers)) {
+            alert("Please calculate a recommendation preference first!");
+            window.location.href = "preference.html";
+            return;
+        }
+
+        // Print context header targets
+        document.getElementById("targetDestination").innerText = "Target Spot: " + place + " (" + state + ")";
+        document.getElementById("baseCostDisplay").innerText = cost.toFixed(2);
+        document.getElementById("paxDisplay").innerText = travellers;
+
+        // Execute the identical C++ calculation formulas step-by-step
+        var subtotalVal = calculateTotal(cost, travellers);
+        var taxVal = calculateTax(subtotalVal);
+        var grandTotalVal = calculateGrandTotal(subtotalVal, taxVal);
+        var averageVal = calculateAverage(grandTotalVal, travellers);
+
+        // Save computation outputs so summary.html can pull them cleanly
+        localStorage.setItem("calc_subtotal", subtotalVal);
+        localStorage.setItem("calc_tax", taxVal);
+        localStorage.setItem("calc_grandtotal", grandTotalVal);
+        localStorage.setItem("calc_average", averageVal);
+
+        // Bind directly to text nodes blocks
+        document.getElementById("subtotal").innerText = subtotalVal.toFixed(2);
+        document.getElementById("tax").innerText = taxVal.toFixed(2);
+        document.getElementById("grandTotal").innerText = grandTotalVal.toFixed(2);
+        document.getElementById("average").innerText = averageVal.toFixed(2);
+    };
+</script>
+
+</body>
+</html>

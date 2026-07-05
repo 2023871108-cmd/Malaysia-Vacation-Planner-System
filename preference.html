@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Travel Preferences</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: whitesmoke;
+            margin: 0;
+            text-align: center;
+        }
+
+        nav {
+            background-color: steelblue;
+            padding: 12px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            background-color: white;
+            width: 80%;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #000080;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box; /* Improvised alignment fit */
+        }
+
+        .btn {
+            margin-top: 25px;
+            padding: 12px 25px;
+            background-color: steelblue;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #3333aa;
+        } 
+
+        .pref-img {
+            width: 100%;
+            display: block;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="preference.html">Preference</a>
+    <a href="recommendation.html">Recommendation</a>
+    <a href="budget.html">Budget</a>
+    <a href="summary.html">Summary</a>
+</nav>
+
+<div class="container">
+    <h2>Travel Preferences</h2>
+
+    <img src="image/category.png" alt="Category preferred" class="pref-img">
+
+    <form onsubmit="return savePreferences(event)">
+
+        <label for="userName">Full Name</label>
+        <input type="text" id="userName" placeholder="Enter your name..." required>
+
+        <label for="weather">Preferred Weather</label>
+        <select id="weather">
+            <option>Sunny</option>
+            <option>Cold</option>
+        </select>
+
+        <label for="interest">Preferred Category</label>
+        <select id="interest">
+            <option value="Beach">Beach</option>
+            <option value="Nature">Nature</option>
+            <option value="Food">Food</option>
+            <option value="Historical">Historical</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Adventure">Adventure</option>
+        </select>
+
+        <label for="budget">Maximum Budget (RM)</label>
+        <input type="number" id="budget" placeholder="e.g. 1000" min="1" required>
+
+        <label for="days">Duration of Trip (Days)</label>
+        <input type="number" id="days" placeholder="e.g. 3" min="1" required>
+
+        <label for="travellers">Number of Travelers (Pax)</label>
+        <input type="number" id="travellers" placeholder="e.g. 2" min="1" required>
+
+
+        </select>
+
+        <button class="btn" type="submit">
+            Submit Your Preferences
+        </button>
+
+    </form>
+</div>
+
+<script>
+    function savePreferences(event) {
+        // Prevent default form page reload refresh
+        event.preventDefault();
+
+        // Map inputs directly to temporary web session variables
+        localStorage.setItem("travel_name", document.getElementById("userName").value);
+        localStorage.setItem("travel_budget", document.getElementById("budget").value);
+        localStorage.setItem("travel_days", document.getElementById("days").value);
+        localStorage.setItem("travel_travellers", document.getElementById("travellers").value);
+        localStorage.setItem("travel_interest", document.getElementById("interest").value);
+
+        // Redirect seamlessly to the next page in your multi-page navigation system
+        window.location.href = "recommendation.html";
+        return false;
+    }
+
+    // Auto-fill form values back if user returns to this page from another page
+    window.onload = function() {
+        if(localStorage.getItem("travel_name")) document.getElementById("userName").value = localStorage.getItem("travel_name");
+        if(localStorage.getItem("travel_budget")) document.getElementById("budget").value = localStorage.getItem("travel_budget");
+        if(localStorage.getItem("travel_days")) document.getElementById("days").value = localStorage.getItem("travel_days");
+        if(localStorage.getItem("travel_travellers")) document.getElementById("travellers").value = localStorage.getItem("travel_travellers");
+        if(localStorage.getItem("travel_interest")) document.getElementById("interest").value = localStorage.getItem("travel_interest");
+    };
+</script>
+
+</body>
+</html>

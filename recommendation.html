@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Travel Recommendation</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: whitesmoke;
+            margin: 0;
+            text-align: center;
+        }
+
+        /* Nav bar warna steelblue */
+        nav {
+            background-color: steelblue;
+            padding: 12px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            background-color: white;
+            width: 90%;
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #000080;
+        }
+
+        /* Standard W3Schools Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: steelblue;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .counter-text {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #333;
+        }
+
+        .error-msg {
+            color: red;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            background-color: steelblue;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background-color: #3333aa;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="preference.html">Preference</a>
+    <a href="recommendation.html">Recommendation</a>
+    <a href="budget.html">Budget</a>
+    <a href="summary.html">Summary</a>
+</nav>
+
+<div class="container">
+
+    <h2>Matching Destinations</h2>
+    <p>Based on your selected category and maximum budget:</p>
+
+    <div id="errorBox" style="display: none;">
+        <p class="error-msg">Sorry, no destination matches your budget filter settings.</p>
+        <a href="preference.html" class="btn">Change Preferences</a>
+    </div>
+
+    <div id="resultsBox" style="display: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Destination</th>
+                    <th>State</th>
+                    <th>Base Cost</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+            <tbody id="matchesTableBody">
+                </tbody>
+        </table>
+
+        <p id="matchCounterText" class="counter-text"></p>
+
+        <a href="budget.html" class="btn">Proceed to Budget Calculation</a>
+    </div>
+
+</div>
+
+<script>
+    // 100% complete dataset map straight from your C++ project array
+    var malaysia = [
+        {state: "Perlis", place: "Wang Kelian", interest: "Nature", cost: 450, rating: 4.5},
+        {state: "Kedah", place: "Langkawi", interest: "Beach", cost: 900, rating: 5.0},
+        {state: "Penang", place: "George Town", interest: "Food", cost: 700, rating: 4.9},
+        {state: "Perak", place: "Ipoh", interest: "Food", cost: 650, rating: 4.8},
+        {state: "Selangor", place: "Sky Mirror", interest: "Nature", cost: 600, rating: 4.6},
+        {state: "Negeri Sembilan", place: "Port Dickson", interest: "Beach", cost: 550, rating: 4.4},
+        {state: "Melaka", place: "A Famosa", interest: "Historical", cost: 500, rating: 4.7},
+        {state: "Johor", place: "Desaru Coast", interest: "Beach", cost: 950, rating: 4.8},
+        {state: "Pahang", place: "Cameron Highlands", interest: "Nature", cost: 750, rating: 5.0},
+        {state: "Kelantan", place: "Pantai Cahaya Bulan", interest: "Beach", cost: 500, rating: 4.3},
+        {state: "Terengganu", place: "Perhentian Islands", interest: "Beach", cost: 850, rating: 4.9},
+        {state: "Sabah", place: "Mount Kinabalu", interest: "Adventure", cost: 1800, rating: 5.0},
+        {state: "Sarawak", place: "Mulu National Park", interest: "Adventure", cost: 1700, rating: 4.9},
+        {state: "Kuala Lumpur", place: "Petronas Twin Towers", interest: "Shopping", cost: 700, rating: 4.8},
+        {state: "Putrajaya", place: "Putra Mosque", interest: "Historical", cost: 450, rating: 4.5},
+        {state: "Labuan", place: "Labuan Marine Park", interest: "Beach", cost: 1200, rating: 4.7}
+    ];
+
+    window.onload = function() {
+        // Retrieve parameters saved during the preference step
+        var userInterest = localStorage.getItem("travel_interest");
+        var userBudget = parseFloat(localStorage.getItem("travel_budget"));
+
+        // Fallback protection if user loads the page directly without filling the form
+        if (!userInterest || isNaN(userBudget)) {
+            alert("Please submit your travel preferences first!");
+            window.location.href = "preference.html";
+            return;
+        }
+
+        var counter = 0;
+        var highestRating = 0;
+        var foundIndex = -1;
+        var tableBody = document.getElementById("matchesTableBody");
+
+        // The exact Linear Search loop from C++ searchDestination()
+        for (var i = 0; i < malaysia.length; i++) {
+            if (malaysia[i].interest == userInterest && malaysia[i].cost <= userBudget) {
+                counter++;
+
+                // Append matched item into rows element markup
+                var row = "<tr>" +
+                    "<td>" + counter + "</td>" +
+                    "<td><strong>" + malaysia[i].place + "</strong></td>" +
+                    "<td>" + malaysia[i].state + "</td>" +
+                    "<td>RM " + malaysia[i].cost + "</td>" +
+                    "<td>⭐ " + malaysia[i].rating + "/5</td>" +
+                "</tr>";
+                tableBody.innerHTML += row;
+
+                // C++ Algorithm strategy: Find the option with the highest rating
+                if (malaysia[i].rating > highestRating) {
+                    highestRating = malaysia[i].rating;
+                    foundIndex = i;
+                }
+            }
+        }
+
+        // Conditional block dealing with results logic outcome
+        if (foundIndex == -1) {
+            document.getElementById("errorBox").style.display = "block";
+            document.getElementById("resultsBox").style.display = "none";
+        } else {
+            document.getElementById("errorBox").style.display = "none";
+            document.getElementById("resultsBox").style.display = "block";
+            document.getElementById("matchCounterText").innerText = "Matching Destinations Found : " + counter;
+
+            // Save the chosen winner into storage keys so budget.html can compute metrics
+            var chosen = malaysia[foundIndex];
+            localStorage.setItem("chosen_place", chosen.place);
+            localStorage.setItem("chosen_state", chosen.state);
+            localStorage.setItem("chosen_cost", chosen.cost);
+            localStorage.setItem("chosen_rating", chosen.rating);
+        }
+    };
+</script>
+
+</body>
+</html>
